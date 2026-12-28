@@ -31,4 +31,20 @@ jobs:
           }
           get particleman https://github.com/Velaron/particleman 0cbdd1ae1aa78d51fc8733308ac6de7abbf5544d
           get freevgui https://github.com/FWGS/freevgui 410c35cd7ed4271ebc0b49ddb5351a248447c319
-          e
+          echo "SRC=$PWD" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v6
+        with:
+          java-version: 17
+          distribution: temurin
+      - uses: android-actions/setup-android@v4
+      - name: Build APK
+        run: |
+          cd "$SRC/android"
+          bash gradlew assembleGitDebug
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp app/build/outputs/apk/git/debug/*.apk "$GITHUB_WORKSPACE/out/"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: TFC-Android
+          path: out/*.apk
+          if-no-files-found: error
